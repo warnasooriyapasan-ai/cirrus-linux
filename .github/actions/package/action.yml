@@ -1,0 +1,83 @@
+name: Package Cirrus
+description: Package Cirrus as AppImage, .deb, and tar.xz, upload artifacts
+
+inputs:
+  private_key:
+    description: 'GPG private key'
+    required: false
+    default: ''
+  passphrase:
+    description: 'Passphrase protecting the GPG private key'
+    required: false
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    - uses: docker/setup-buildx-action@v3
+
+    - name: Download build cache
+      uses: actions/download-artifact@v4
+      with:
+        name: build-cache-${{ env.ARCH }}
+        path: .github/cache/
+
+    - name: Import build cache
+      shell: bash
+      run: bash ./.github/scripts/import-cache.sh
+
+    - name: Package AppImage and .deb with Docker
+      shell: bash
+      env:
+        GPG_PRIVATE_KEY: ${{ inputs.private_key }}
+        GPG_PASSPHRASE: ${{ inputs.passphrase }}
+        MAKE_DEB: 1
+      run: |
+        if [[ -n "${GPG_PRIVATE_KEY:-}" && -n "${GPG_PASSPHRASE:-}" ]]; then
+          bash ./package/docker-package.sh --sign
+        else
+          bash ./package/docker-package.sh
+        fi
+
+    - name: List build artifacts
+      shell: bash
+      run: ls -la build/release
+
+    - name: Get version info
+      id: version
+      shell: bash
+      run: |
+        cirrus_version=$(python3 "helium-chromium/utils/helium_version.py" --tree "helium-chromium/" --platform-tree "." --print)
+        echo "version=${cirrus_version}" >> $GITHUB_OUTPUT
+
+    - name: Upload AppImage artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: cirrus-${{ steps.version.outputs.version }}-${{ env.ARCH }}-AppImage
+        path: build/release/cirrus-${{ steps.version.outputs.version }}-${{ env.ARCH }}.AppImage*
+        if-no-files-found: error
+        compression-level: 0
+
+    - name: Upload tar.xz artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: cirrus-${{ steps.version.outputs.version }}-${{ env.ARCH }}-linux
+        path: build/release/cirrus-${{ steps.version.outputs.version }}-${{ env.ARCH }}_linux.tar.xz*
+        if-no-files-found: error
+        compression-level: 0
+
+    - name: Upload symbols artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: cirrus-${{ steps.version.outputs.version }}-${{ env.ARCH }}-symbols
+        path: build/release/cirrus-${{ steps.version.outputs.version }}-${{ env.ARCH }}_symbols.zip
+        if-no-files-found: error
+        compression-level: 0
+
+    - name: Upload .deb artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: cirrus-${{ steps.version.outputs.version }}-${{ env.ARCH }}-deb
+        path: build/release/cirrus-browser_${{ steps.version.outputs.version }}-1_*.deb
+        if-no-files-found: error
+        compression-level: 0

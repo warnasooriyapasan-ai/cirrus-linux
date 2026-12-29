@@ -1,0 +1,9 @@
+{
+  "manifest_version": 3,
+  "name": "Cirrus Start Page",
+  "version": "1.0.0",
+  "description": "Clean, lightweight macOS Safari-inspired Start Page bundled with Cirrus Browser.",
+  "chrome_url_overrides": {
+    "newtab": "newtab.html"
+  }
+}

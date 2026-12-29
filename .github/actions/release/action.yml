@@ -1,0 +1,83 @@
+name: Create Cirrus Release
+description: Create GitHub release and upload packaged Cirrus artifacts
+
+runs:
+  using: composite
+  steps:
+    - name: Get version info
+      id: version
+      shell: bash
+      run: |
+        cirrus_version=$(python3 "helium-chromium/utils/helium_version.py" --tree "helium-chromium/" --platform-tree "." --print)
+        chromium_version=$(cat helium-chromium/chromium_version.txt)
+        echo "version=${cirrus_version}" >> $GITHUB_OUTPUT
+        echo "chromium_version=${chromium_version}" >> $GITHUB_OUTPUT
+
+    - name: Download AppImage artifacts
+      uses: actions/download-artifact@v4
+      with:
+        pattern: cirrus-*-AppImage
+        path: ./release/
+        merge-multiple: true
+
+    - name: Download tar.xz artifacts
+      uses: actions/download-artifact@v4
+      with:
+        pattern: cirrus-*-linux
+        path: ./release/
+        merge-multiple: true
+
+    - name: Download .deb artifacts
+      uses: actions/download-artifact@v4
+      with:
+        pattern: cirrus-*-deb
+        path: ./release/
+        merge-multiple: true
+
+    - name: List release files
+      shell: bash
+      run: ls -la release/
+
+    - name: Create release notes
+      shell: bash
+      run: |
+        GH_RUN_HREF="https://github.com/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+        VERSION="${{ steps.version.outputs.version }}"
+        CHROMIUM="${{ steps.version.outputs.chromium_version }}"
+
+        LAST_TAG=$(git describe --tags --abbrev=0 2>/dev/null || true)
+
+        {
+          printf '## Cirrus %s (Chromium %s)\n\n' "$VERSION" "$CHROMIUM"
+          printf '### Downloads (`x86_64` / `amd64`)\n'
+          printf -- '- **Debian / Ubuntu / Cutefish**: `cirrus-browser_%s-1_amd64.deb`\n' "$VERSION"
+          printf -- '- **AppImage**: `cirrus-%s-x86_64.AppImage`\n' "$VERSION"
+          printf -- '- **Portable tarball**: `cirrus-%s-x86_64_linux.tar.xz`\n\n' "$VERSION"
+          if [ -n "$LAST_TAG" ]; then
+            printf '### Changes since `%s`\n```\n' "$LAST_TAG"
+            git log --oneline "$LAST_TAG..HEAD"
+            printf '```\n\n'
+          fi
+          printf '---\n'
+          printf 'Built from [GitHub Actions run](%s). Based on [Helium](https://github.com/imputnet/helium) and Chromium.\n' "$GH_RUN_HREF"
+        } | tee ./github_release_note.md
+
+    - name: Publish GitHub Release
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        TAG="v${{ steps.version.outputs.version }}"
+        if gh release view "$TAG" >/dev/null 2>&1; then
+          gh release upload "$TAG" --clobber \
+            release/cirrus-*.AppImage* \
+            release/cirrus-*_linux.tar.xz* \
+            release/cirrus-browser_*.deb
+        else
+          gh release create "$TAG" \
+            --title "Cirrus ${{ steps.version.outputs.version }}" \
+            --notes-file ./github_release_note.md \
+            release/cirrus-*.AppImage* \
+            release/cirrus-*_linux.tar.xz* \
+            release/cirrus-browser_*.deb
+        fi

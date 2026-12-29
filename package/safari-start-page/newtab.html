@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Start Page</title>
+  <link rel="stylesheet" href="newtab.css" />
+</head>
+<body>
+  <main class="start-page">
+    <form id="search-form" class="search-wrap" autocomplete="off">
+      <div class="search-pill">
+        <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2" />
+          <line x1="16.5" y1="16.5" x2="21" y2="21" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+        <input
+          id="search-input"
+          type="text"
+          placeholder="Search or enter website name"
+          autofocus
+        />
+      </div>
+    </form>
+
+    <section id="favorites-section" class="favorites-section">
+      <div class="section-header">
+        <h2>Favorites</h2>
+        <button id="add-btn" class="header-pill-btn" type="button" title="Add favorite">+ Add</button>
+      </div>
+      <div id="favorites-grid" class="favorites-grid"></div>
+    </section>
+  </main>
+
+  <button id="customize-btn" class="customize-btn" type="button" title="Customize Start Page">
+    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+      <line x1="4" y1="7" x2="20" y2="7" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+      <circle cx="9" cy="7" r="2.2" fill="currentColor" />
+      <line x1="4" y1="12" x2="20" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+      <circle cx="15" cy="12" r="2.2" fill="currentColor" />
+      <line x1="4" y1="17" x2="20" y2="17" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+      <circle cx="10" cy="17" r="2.2" fill="currentColor" />
+    </svg>
+  </button>
+
+  <div id="customize-panel" class="popover hidden">
+    <div class="popover-title">Customize Start Page</div>
+    <label class="toggle-row">
+      <span>Show Search Bar</span>
+      <input type="checkbox" id="opt-search" checked />
+    </label>
+    <label class="toggle-row">
+      <span>Show Favorites</span>
+      <input type="checkbox" id="opt-favorites" checked />
+    </label>
+    <div class="popover-subtitle">Backdrop</div>
+    <div class="bg-swatches">
+      <button type="button" class="swatch" data-bg="mesh" title="macOS Mesh"></button>
+      <button type="button" class="swatch" data-bg="ocean" title="Deep Ocean"></button>
+      <button type="button" class="swatch" data-bg="aurora" title="Aurora"></button>
+      <button type="button" class="swatch" data-bg="minimal" title="Minimal"></button>
+    </div>
+  </div>
+
+  <dialog id="add-dialog" class="modal">
+    <form id="add-form" method="dialog">
+      <h3>Add Favorite</h3>
+      <label>
+        Name
+        <input id="fav-name" type="text" placeholder="e.g. GitHub" required />
+      </label>
+      <label>
+        URL
+        <input id="fav-url" type="text" placeholder="e.g. github.com" required />
+      </label>
+      <div class="modal-actions">
+        <button type="button" id="cancel-add" class="btn-secondary">Cancel</button>
+        <button type="submit" class="btn-primary">Add</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="newtab.js"></script>
+</body>
+</html>

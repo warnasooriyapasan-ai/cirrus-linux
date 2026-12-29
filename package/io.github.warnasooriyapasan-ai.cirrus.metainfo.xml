@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<component type="desktop-application">
+  <id>io.github.warnasooriyapasan-ai.cirrus</id>
+  <launchable type="desktop-id">cirrus.desktop</launchable>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-only</project_license>
+  <name>Cirrus</name>
+  <summary>Lightweight, macOS-inspired privacy web browser</summary>
+  <description>
+    <p>
+      Cirrus is a lightweight, privacy-focused, macOS-inspired Chromium web
+      browser for Linux built on Helium. It combines Helium's clean privacy
+      foundation with a Safari-inspired pill UI, Frameless auto-hide mode,
+      native macOS traffic-light window controls, and a calm bundled Start Page.
+    </p>
+    <p>Features:</p>
+    <ul>
+      <li>Pill-shaped Safari-style address bar, tabs, and omnibox popup</li>
+      <li>Native C++ macOS traffic-light window controls on Linux</li>
+      <li>Dynamic layout and Frameless auto-hide mode enabled out of the box</li>
+      <li>Privacy-focused defaults built on Helium and ungoogled-chromium</li>
+      <li>Open-source software under GPL-3.0</li>
+    </ul>
+  </description>
+  <url type="homepage">https://github.com/warnasooriyapasan-ai/cirrus-linux</url>
+  <url type="bugtracker">https://github.com/warnasooriyapasan-ai/cirrus-linux/issues</url>
+  <url type="help">https://github.com/warnasooriyapasan-ai/cirrus-linux</url>
+  <content_rating type="oars-1.1" />
+  <releases>
+    <release version="0.23.4.1" date="2026-12-29" />
+  </releases>
+  <developer id="io.github.warnasooriyapasan-ai">
+    <name>The Cirrus Authors</name>
+  </developer>
+  <keywords>
+    <keyword>browser</keyword>
+    <keyword>web</keyword>
+    <keyword>internet</keyword>
+    <keyword>privacy</keyword>
+    <keyword>safari</keyword>
+    <keyword>macos</keyword>
+  </keywords>
+  <categories>
+    <category>Network</category>
+    <category>WebBrowser</category>
+  </categories>
+</component>
