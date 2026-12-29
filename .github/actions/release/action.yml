@@ -58,7 +58,7 @@ runs:
             git log --oneline "$LAST_TAG..HEAD"
             printf '```\n\n'
           fi
-          printf '---\n'
+          printf -- '---\n'
           printf 'Built from [GitHub Actions run](%s). Based on [Helium](https://github.com/imputnet/helium) and Chromium.\n' "$GH_RUN_HREF"
         } | tee ./github_release_note.md
 
